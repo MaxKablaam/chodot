@@ -57,6 +57,8 @@ void ChuckVMManager::_bind_methods()
     ClassDB::bind_method(D_METHOD("remove_all_shreds"), &ChuckVMManager::remove_all_shreds);
 
     ClassDB::bind_method(D_METHOD("broadcast_global_event", "name"), &ChuckVMManager::broadcast_global_event);
+    ClassDB::bind_method(D_METHOD("signal_global_event", "name"), &ChuckVMManager::signal_global_event);
+    ClassDB::bind_method(D_METHOD("set_global_string", "name", "value"), &ChuckVMManager::set_global_string);
     ClassDB::bind_method(D_METHOD("set_global_float", "name", "value"), &ChuckVMManager::set_global_float);
     ClassDB::bind_method(D_METHOD("set_global_int", "name", "value"), &ChuckVMManager::set_global_int);
     ClassDB::bind_method(D_METHOD("watch_global_float", "name"), &ChuckVMManager::register_global_float);
@@ -109,6 +111,12 @@ ChuckVMManager::ChuckVMManager()
 
 ChuckVMManager::~ChuckVMManager()
 {
+    // Pending global-variable callbacks must not outlive us, or the singleton
+    // would dereference a dangling manager pointer next frame.
+    if (MySingleton::get_singleton() != nullptr) {
+        MySingleton::get_singleton()->remove_callback_contexts_for(this);
+    }
+
     // deallocate
     cleanup_global_buffers();
 
@@ -384,6 +392,16 @@ void ChuckVMManager::event_listener_cb(const char* name)
 void ChuckVMManager::broadcast_global_event(String name)
 {
     the_chuck->globals()->broadcastGlobalEvent( name.utf8().get_data() );
+}
+
+void ChuckVMManager::signal_global_event(String name)
+{
+    the_chuck->globals()->signalGlobalEvent( name.utf8().get_data() );
+}
+
+void ChuckVMManager::set_global_string(const String& name, const String& value)
+{
+    the_chuck->globals()->setGlobalString( name.utf8().get_data(), value.utf8().get_data() );
 }
 
 void ChuckVMManager::set_global_float(const String& name, double value)

@@ -104,6 +104,16 @@ jobs:
         run: |
           scons target='${{ matrix.target }}' platform='${{ matrix.platform }}' arch='${{ matrix.arch }}' -j2
           ls -l project/addons/*/bin/
+      - name: (Linux debug) Run tests
+        if: ${{ matrix.identifier == 'linux-debug-x86_64' }}
+        shell: bash
+        run: |
+          curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          GODOT=./Godot_v4.3-stable_linux.x86_64
+          # First import registers the extension so the test scripts can resolve ChuckVMManager.
+          $GODOT --headless --path project --import || true
+          $GODOT --headless --path project -s res://tests/run_tests.gd
       # TODO: Replace '--no-clobber' with '--update=none' in ubuntu 24.04
       # TODO: Workaround artifact folder structure: https://github.com/actions/upload-artifact/issues/174
       - name: Copy README.md and LICENSE to addon and make a new directory for artifacts

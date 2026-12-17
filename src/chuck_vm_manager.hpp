@@ -90,7 +90,8 @@ public:
 	// Globals
 	void register_global_events();
 	void broadcast_global_event(String name);
-	//TODO: signal_globael_event
+	void signal_global_event(String name);
+	void set_global_string(const String& name, const String& value);
 	void set_global_float(const String& name, double value);
 	void set_global_int(const String& name, int value);
 	void register_global_float(const String& name);

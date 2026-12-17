@@ -1,0 +1,14 @@
+[remap]
+
+importer="chodot.chuckfile"
+type="ChuckFile"
+uid="uid://dg33cajmeukn3"
+path="res://.godot/imported/sleeper.ck-9941986d17f3366f9f702905b81c7b3f.tres"
+
+[deps]
+
+source_file="res://tests/fixtures/sleeper.ck"
+dest_files=["res://.godot/imported/sleeper.ck-9941986d17f3366f9f702905b81c7b3f.tres"]
+
+[params]
+

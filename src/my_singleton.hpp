@@ -49,6 +49,8 @@ public:
 
 	void add_new_callback_context(CallbackContext& callbackContext);
 	void process_global_variable_callback_results();
+	// Drop pending callback contexts that point at a VM manager that is going away.
+	void remove_callback_contexts_for(ChuckVMManager* vmManager);
 
 	static void get_global_int_callback(t_CKINT callbackID, t_CKINT globalValue);
 	static void get_global_float_callback(t_CKINT callbackID, t_CKFLOAT globalValue);

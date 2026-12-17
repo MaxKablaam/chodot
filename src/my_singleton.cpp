@@ -55,6 +55,14 @@ void MySingleton::add_new_callback_context(CallbackContext& callbackContext)
 	m_callbackContexts.push_back(callbackContext);
 }
 
+void MySingleton::remove_callback_contexts_for(ChuckVMManager* vmManager)
+{
+	m_callbackContexts.erase(
+		std::remove_if(m_callbackContexts.begin(), m_callbackContexts.end(),
+			[&](const CallbackContext& context) { return context.m_vmManager == vmManager; }),
+		m_callbackContexts.end());
+}
+
 void MySingleton::process_global_variable_callback_results()
 {
 	std::vector<CallbackResult> callbackResultsToProcess;
