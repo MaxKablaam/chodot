@@ -80,8 +80,9 @@ public:
 	godot::String hello_node();
 
 	// Shred Manipulation
-	void run_code(godot::String code);
-	void add_shred(godot::String content);
+	// Both return false (and add no shred) if the ChucK code fails to compile.
+	bool run_code(godot::String code);
+	bool add_shred(godot::String content);
 	void remove_last_shred();
 	void remove_shred(int _shredID);
 	void remove_all_shreds();

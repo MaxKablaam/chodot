@@ -29,6 +29,26 @@ func test_shred_ids_are_unique() -> void:
 	assert_true(ids[0] != ids[1], "ids differ")
 
 
+func test_run_code_returns_true_on_success() -> void:
+	var vm := make_vm()
+	assert_eq(vm.run_code(SLEEPER), true)
+
+
+func test_run_code_compile_error_returns_false_without_adding_shred() -> void:
+	var vm := make_vm()
+	assert_eq(vm.run_code("this is not valid chuck ((("), false)
+	assert_eq(vm.get_shred_ids().size(), 0, "no shred added")
+	# VM is still usable afterwards.
+	assert_eq(vm.run_code(SLEEPER), true)
+	assert_eq(vm.get_shred_ids().size(), 1)
+
+
+func test_add_shred_missing_file_returns_false() -> void:
+	var vm := make_vm()
+	assert_eq(vm.add_shred("/nonexistent/nope.ck"), false)
+	assert_eq(vm.get_shred_ids().size(), 0, "no shred added")
+
+
 func test_remove_last_shred() -> void:
 	var vm := make_vm()
 	vm.run_code(SLEEPER)

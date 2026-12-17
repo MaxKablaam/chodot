@@ -227,13 +227,13 @@ godot::PackedInt32Array ChuckVMManager::get_shred_ids()
 }
 
 // TODO: Printout from <<< >>> is not captured by stderr redirector
-void ChuckVMManager::run_code(godot::String code)
+bool ChuckVMManager::run_code(godot::String code)
 {
     string content = code.utf8().get_data();
     if (!the_chuck->compileCode( content, "", 1, FALSE)) {
-        // got error, baillng out...
-        cerr << "cannot not compile code" << endl;
-        exit( 1 );
+        // compile error: report to the caller instead of killing the host process
+        cerr << "cannot compile code" << endl;
+        return false;
     };
     shredID = the_chuck->vm()->last_id();
     cerr << "adding shred of compiled code with ID: " << shredID  << endl;
@@ -245,18 +245,19 @@ void ChuckVMManager::run_code(godot::String code)
     } else {
         UtilityFunctions::print("ChucK VM is not running, cannot register global events.");
     }
+    return true;
 }
 
-void ChuckVMManager::add_shred(godot::String filename)
+bool ChuckVMManager::add_shred(godot::String filename)
 {
     string file = filename.utf8().get_data();
     // compile file; FALSE means deferred spork -- thread-safe since
     // we are on a different thread as the audio thread that is calling
     // the_chuck->run(...)
     if(!the_chuck->compileFile( file, "", 1, FALSE )) {
-        // got error, baillng out...
-        cerr << "cannot not compile file" << endl;
-        exit( 1 );
+        // compile error: report to the caller instead of killing the host process
+        cerr << "cannot compile file" << endl;
+        return false;
     };
     // get the id of the previously sporked shred
     shredID = the_chuck->vm()->last_id();
@@ -271,6 +272,7 @@ void ChuckVMManager::add_shred(godot::String filename)
     } else {
         UtilityFunctions::print("ChucK VM is not running, cannot register global events.");
     }
+    return true;
 }
 
 void ChuckVMManager::remove_last_shred()
